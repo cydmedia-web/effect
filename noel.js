@@ -2,56 +2,64 @@
   const STORAGE_KEY = 'cyd_noel_disabled';
   let isDisabled = localStorage.getItem(STORAGE_KEY) === 'true';
 
-  // 1. CSS DÂY ĐÈN THANH MẢNH & NÚT BẬT/TẮT
   const style = document.createElement('style');
   style.id = 'cyd-noel-style';
   style.textContent = `
-    .cyd-lightrope {
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
+    .cyd-festive-line {
       position: fixed;
-      top: -6px;
+      top: 0;
       left: 0;
-      z-index: 99998;
-      margin: 0;
-      padding: 0 12px;
-      pointer-events: none;
       width: 100%;
-      opacity: 0.9;
+      height: 24px;
+      pointer-events: none;
+      z-index: 99998;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 12px;
       transition: opacity 0.3s ease;
     }
-    .cyd-lightrope li {
+    .cyd-festive-line::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(148, 163, 184, 0.3);
+    }
+    .cyd-festive-item {
       position: relative;
-      list-style: none;
-      display: inline-block;
+      top: 5px;
       width: 7px;
-      height: 12px;
-      border-radius: 999px;
-      margin: 0 16px;
-      background: #dc2626;
-      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
-      animation: cyd-soft-glow 2.6s ease-in-out infinite;
+      height: 9px;
+      border-radius: 50%;
+      background: #e11d48;
+      box-shadow: 0 0 6px rgba(225, 29, 72, 0.45);
+      animation: cyd-festive-pulse 2.5s ease-in-out infinite;
     }
-    .cyd-lightrope li:nth-child(3n+2) {
+    .cyd-festive-item.green {
       background: #16a34a;
-      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
-      animation-delay: 0.8s;
+      box-shadow: 0 0 6px rgba(22, 163, 74, 0.45);
+      animation-delay: 0.7s;
     }
-    .cyd-lightrope li:nth-child(3n) {
+    .cyd-festive-item.gold {
       background: #eab308;
-      box-shadow: 0 2px 8px rgba(234, 179, 8, 0.35);
-      animation-delay: 1.6s;
+      box-shadow: 0 0 6px rgba(234, 179, 8, 0.45);
+      animation-delay: 1.4s;
     }
-    @keyframes cyd-soft-glow {
-      0%, 100% {
-        opacity: 0.55;
-        transform: translateY(0);
-      }
-      50% {
-        opacity: 1;
-        transform: translateY(1px);
-      }
+    .cyd-festive-star {
+      position: relative;
+      top: 1px;
+      font-size: 11px;
+      line-height: 1;
+      color: #f59e0b;
+      text-shadow: 0 0 6px rgba(245, 158, 11, 0.45);
+      animation: cyd-festive-pulse 3.2s ease-in-out infinite;
+    }
+    @keyframes cyd-festive-pulse {
+      0%, 100% { opacity: 0.5; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.1); }
     }
 
     #cyd-noel-toggle {
@@ -75,61 +83,53 @@
       transition: transform 0.2s ease, opacity 0.2s ease;
       opacity: 0.78;
     }
-    #cyd-noel-toggle:hover {
-      opacity: 1;
-      transform: scale(1.06);
-    }
-    .cyd-noel-hidden {
-      display: none !important;
-    }
+    #cyd-noel-toggle:hover { opacity: 1; transform: scale(1.06); }
+    .cyd-noel-hidden { display: none !important; }
   `;
   document.head.appendChild(style);
 
-  // 2. DÂY ĐÈN TRANG TRÍ MÉP TRÊN
-  const lightrope = document.createElement('ul');
-  lightrope.className = 'cyd-lightrope';
-  const bulbCount = Math.ceil(window.innerWidth / 48) + 2;
-  for (let i = 0; i < bulbCount; i++) {
-    lightrope.appendChild(document.createElement('li'));
+  const line = document.createElement('div');
+  line.className = 'cyd-festive-line';
+  const count = Math.min(36, Math.max(10, Math.floor(window.innerWidth / 44)));
+  const colors = ['red', 'green', 'gold'];
+  for (let i = 0; i < count; i++) {
+    if (i > 0 && i % 5 === 0) {
+      const star = document.createElement('span');
+      star.className = 'cyd-festive-star';
+      star.textContent = '✦';
+      line.appendChild(star);
+    } else {
+      const bulb = document.createElement('span');
+      bulb.className = `cyd-festive-item ${colors[i % colors.length]}`;
+      line.appendChild(bulb);
+    }
   }
-  document.body.appendChild(lightrope);
+  document.body.appendChild(line);
 
   window.addEventListener('scroll', () => {
     if (isDisabled) return;
-    lightrope.style.opacity = window.scrollY > 80 ? '0.2' : '0.9';
+    line.style.opacity = window.scrollY > 80 ? '0.25' : '1';
   }, { passive: true });
 
-  // 3. CANVAS TUYẾT RƠI RÕ CẢ TRÊN NỀN SÁNG LẪN NỀN TỐI
   const canvas = document.createElement('canvas');
   canvas.id = 'cyd-snow-canvas';
   Object.assign(canvas.style, {
-    position: 'fixed',
-    top: '0',
-    left: '0',
-    width: '100%',
-    height: '100%',
-    pointerEvents: 'none',
-    zIndex: '99997'
+    position: 'fixed', top: '0', left: '0', width: '100%', height: '100%',
+    pointerEvents: 'none', zIndex: '99997'
   });
   document.body.appendChild(canvas);
 
   const ctx = canvas.getContext('2d');
   let width = (canvas.width = window.innerWidth);
   let height = (canvas.height = window.innerHeight);
-
-  const isMobile = width < 768;
-  const maxFlakes = isMobile ? 28 : 55;
-  const flakes = [];
-
-  for (let i = 0; i < maxFlakes; i++) {
-    flakes.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 2.2 + 1.4,
-      d: Math.random() * maxFlakes,
-      alpha: Math.random() * 0.45 + 0.35
-    });
-  }
+  const maxFlakes = width < 768 ? 28 : 55;
+  const flakes = Array.from({ length: maxFlakes }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: Math.random() * 2.2 + 1.4,
+    d: Math.random() * maxFlakes,
+    alpha: Math.random() * 0.45 + 0.35
+  }));
 
   let angle = 0;
   let animationFrameId = null;
@@ -137,11 +137,9 @@
   function drawSnow() {
     if (isDisabled) return;
     ctx.clearRect(0, 0, width, height);
-
     ctx.save();
     ctx.shadowColor = 'rgba(14, 116, 144, 0.18)';
     ctx.shadowBlur = 3;
-
     for (let i = 0; i < maxFlakes; i++) {
       const f = flakes[i];
       ctx.beginPath();
@@ -150,7 +148,6 @@
       ctx.fill();
     }
     ctx.restore();
-
     updateSnow();
     animationFrameId = requestAnimationFrame(drawSnow);
   }
@@ -161,15 +158,8 @@
       const f = flakes[i];
       f.y += Math.cos(angle + f.d) + 0.55 + f.r / 3.5;
       f.x += Math.sin(angle) * 0.65;
-
       if (f.x > width + 5 || f.x < -5 || f.y > height) {
-        if (i % 3 > 0) {
-          flakes[i] = { x: Math.random() * width, y: -10, r: f.r, d: f.d, alpha: f.alpha };
-        } else if (Math.sin(angle) > 0) {
-          flakes[i] = { x: -5, y: Math.random() * height, r: f.r, d: f.d, alpha: f.alpha };
-        } else {
-          flakes[i] = { x: width + 5, y: Math.random() * height, r: f.r, d: f.d, alpha: f.alpha };
-        }
+        flakes[i] = { x: Math.random() * width, y: -10, r: f.r, d: f.d, alpha: f.alpha };
       }
     }
   }
@@ -179,7 +169,6 @@
     height = canvas.height = window.innerHeight;
   });
 
-  // 4. NÚT BẬT/TẮT
   const toggleBtn = document.createElement('button');
   toggleBtn.id = 'cyd-noel-toggle';
   toggleBtn.type = 'button';
@@ -188,16 +177,13 @@
   document.body.appendChild(toggleBtn);
 
   function applyState() {
-    if (animationFrameId) {
-      cancelAnimationFrame(animationFrameId);
-      animationFrameId = null;
-    }
+    if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
     if (isDisabled) {
-      lightrope.classList.add('cyd-noel-hidden');
+      line.classList.add('cyd-noel-hidden');
       canvas.classList.add('cyd-noel-hidden');
       toggleBtn.style.filter = 'grayscale(100%)';
     } else {
-      lightrope.classList.remove('cyd-noel-hidden');
+      line.classList.remove('cyd-noel-hidden');
       canvas.classList.remove('cyd-noel-hidden');
       toggleBtn.style.filter = 'none';
       drawSnow();
