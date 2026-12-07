@@ -5,61 +5,51 @@
   const style = document.createElement('style');
   style.id = 'cyd-noel-style';
   style.textContent = `
-    .cyd-festive-line {
+    .cyd-fairy-wire {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
-      height: 24px;
+      height: 22px;
       pointer-events: none;
       z-index: 99998;
       display: flex;
       justify-content: space-around;
       align-items: flex-start;
-      padding: 0 12px;
+      padding: 0 10px;
       transition: opacity 0.3s ease;
     }
-    .cyd-festive-line::before {
+    .cyd-fairy-wire::before {
       content: "";
       position: absolute;
       top: 2px;
       left: 0;
       right: 0;
       height: 1px;
-      background: rgba(148, 163, 184, 0.3);
+      background: rgba(148, 163, 184, 0.35);
     }
-    .cyd-festive-item {
+    .cyd-fairy-bulb {
       position: relative;
       top: 5px;
-      width: 7px;
-      height: 9px;
+      width: 6px;
+      height: 8px;
       border-radius: 50%;
-      background: #e11d48;
-      box-shadow: 0 0 6px rgba(225, 29, 72, 0.45);
-      animation: cyd-festive-pulse 2.5s ease-in-out infinite;
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.75);
+      animation: cyd-fairy-twinkle 2.8s ease-in-out infinite;
     }
-    .cyd-festive-item.green {
-      background: #16a34a;
-      box-shadow: 0 0 6px rgba(22, 163, 74, 0.45);
-      animation-delay: 0.7s;
+    .cyd-fairy-bulb:nth-child(2n) {
+      background: #fde68a;
+      animation-delay: 0.9s;
+      animation-duration: 3.4s;
     }
-    .cyd-festive-item.gold {
-      background: #eab308;
-      box-shadow: 0 0 6px rgba(234, 179, 8, 0.45);
-      animation-delay: 1.4s;
+    .cyd-fairy-bulb:nth-child(3n) {
+      animation-delay: 1.7s;
+      animation-duration: 2.3s;
     }
-    .cyd-festive-star {
-      position: relative;
-      top: 1px;
-      font-size: 11px;
-      line-height: 1;
-      color: #f59e0b;
-      text-shadow: 0 0 6px rgba(245, 158, 11, 0.45);
-      animation: cyd-festive-pulse 3.2s ease-in-out infinite;
-    }
-    @keyframes cyd-festive-pulse {
-      0%, 100% { opacity: 0.5; transform: scale(0.95); }
-      50% { opacity: 1; transform: scale(1.1); }
+    @keyframes cyd-fairy-twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.12); }
     }
 
     #cyd-noel-toggle {
@@ -88,27 +78,19 @@
   `;
   document.head.appendChild(style);
 
-  const line = document.createElement('div');
-  line.className = 'cyd-festive-line';
-  const count = Math.min(36, Math.max(10, Math.floor(window.innerWidth / 44)));
-  const colors = ['red', 'green', 'gold'];
+  const wire = document.createElement('div');
+  wire.className = 'cyd-fairy-wire';
+  const count = Math.min(42, Math.max(12, Math.floor(window.innerWidth / 38)));
   for (let i = 0; i < count; i++) {
-    if (i > 0 && i % 5 === 0) {
-      const star = document.createElement('span');
-      star.className = 'cyd-festive-star';
-      star.textContent = '✦';
-      line.appendChild(star);
-    } else {
-      const bulb = document.createElement('span');
-      bulb.className = `cyd-festive-item ${colors[i % colors.length]}`;
-      line.appendChild(bulb);
-    }
+    const bulb = document.createElement('span');
+    bulb.className = 'cyd-fairy-bulb';
+    wire.appendChild(bulb);
   }
-  document.body.appendChild(line);
+  document.body.appendChild(wire);
 
   window.addEventListener('scroll', () => {
     if (isDisabled) return;
-    line.style.opacity = window.scrollY > 80 ? '0.25' : '1';
+    wire.style.opacity = window.scrollY > 80 ? '0.25' : '1';
   }, { passive: true });
 
   const canvas = document.createElement('canvas');
@@ -179,11 +161,11 @@
   function applyState() {
     if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
     if (isDisabled) {
-      line.classList.add('cyd-noel-hidden');
+      wire.classList.add('cyd-noel-hidden');
       canvas.classList.add('cyd-noel-hidden');
       toggleBtn.style.filter = 'grayscale(100%)';
     } else {
-      line.classList.remove('cyd-noel-hidden');
+      wire.classList.remove('cyd-noel-hidden');
       canvas.classList.remove('cyd-noel-hidden');
       toggleBtn.style.filter = 'none';
       drawSnow();
