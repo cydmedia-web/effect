@@ -166,9 +166,9 @@
   const flakes = Array.from({ length: maxFlakes }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
-    r: Math.random() * 2.2 + 1.4,
+    r: Math.random() * 2.3 + 1.5,
     d: Math.random() * maxFlakes,
-    alpha: Math.random() * 0.45 + 0.35
+    alpha: Math.random() * 0.4 + 0.45
   }));
 
   let angle = 0;
@@ -178,14 +178,17 @@
     if (isDisabled) return;
     ctx.clearRect(0, 0, width, height);
     ctx.save();
-    ctx.shadowColor = 'rgba(14, 116, 144, 0.18)';
-    ctx.shadowBlur = 3;
+    ctx.shadowColor = 'rgba(100, 116, 139, 0.28)';
+    ctx.shadowBlur = 2.5;
     for (let i = 0; i < maxFlakes; i++) {
       const f = flakes[i];
       ctx.beginPath();
-      ctx.fillStyle = `rgba(79, 163, 227, ${f.alpha})`;
+      ctx.fillStyle = `rgba(248, 250, 252, ${f.alpha})`;
+      ctx.strokeStyle = `rgba(148, 163, 184, ${f.alpha * 0.55})`;
+      ctx.lineWidth = 0.7;
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
       ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
     updateSnow();
