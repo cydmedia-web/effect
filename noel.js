@@ -1,9 +1,8 @@
 (function () {
-  // Kiểm tra xem người dùng có từng bấm tắt hiệu ứng chưa
   const STORAGE_KEY = 'cyd_noel_disabled';
   let isDisabled = localStorage.getItem(STORAGE_KEY) === 'true';
 
-  // 1. TẠO CSS CHO DÂY ĐÈN LED & NÚT BẬT/TẮT
+  // 1. CSS DÂY ĐÈN LED & NÚT BẬT/TẮT
   const style = document.createElement('style');
   style.id = 'cyd-noel-style';
   style.textContent = `
@@ -26,13 +25,12 @@
       animation-fill-mode: both;
       animation-iteration-count: infinite;
       list-style: none;
-      margin: 0;
+      margin: 0 18px;
       padding: 0;
       display: inline-block;
       width: 10px;
       height: 22px;
       border-radius: 50%;
-      margin: 18px;
       background: #00f7a5;
       box-shadow: 0px 4px 18px 2px #00f7a5;
       animation-name: cyd-flash-1;
@@ -92,7 +90,6 @@
       50% { background: rgba(255, 215, 0, 0.4); box-shadow: 0px 4px 18px 2px rgba(255, 215, 0, 0.2); }
     }
 
-    /* Nút bật/tắt hiệu ứng gọn ở góc dưới trái */
     #cyd-noel-toggle {
       position: fixed;
       bottom: 16px;
@@ -124,7 +121,7 @@
   `;
   document.head.appendChild(style);
 
-  // 2. TẠO DÂY ĐÈN LED
+  // 2. DÂY ĐÈN LED
   const lightrope = document.createElement('ul');
   lightrope.className = 'cyd-lightrope';
   const bulbCount = Math.ceil(window.innerWidth / 44) + 2;
@@ -133,13 +130,12 @@
   }
   document.body.appendChild(lightrope);
 
-  // Tự động làm mờ dây đèn khi cuộn trang xuống để đỡ rối mắt
   window.addEventListener('scroll', () => {
     if (isDisabled) return;
     lightrope.style.opacity = window.scrollY > 80 ? '0.25' : '1';
   }, { passive: true });
 
-  // 3. TẠO CANVAS TUYẾT RƠI SIÊU NHẸ
+  // 3. CANVAS TUYẾT RƠI
   const canvas = document.createElement('canvas');
   canvas.id = 'cyd-snow-canvas';
   Object.assign(canvas.style, {
@@ -157,7 +153,6 @@
   let width = (canvas.width = window.innerWidth);
   let height = (canvas.height = window.innerHeight);
 
-  // Tối ưu số lượng hạt tuyết theo kích thước màn hình (Mobile ít hạt hơn Desktop)
   const isMobile = width < 768;
   const maxFlakes = isMobile ? 35 : 75;
   const flakes = [];
@@ -166,14 +161,14 @@
     flakes.push({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 2.5 + 1, // Kích thước hạt từ 1px - 3.5px
+      r: Math.random() * 2.5 + 1,
       d: Math.random() * maxFlakes,
       opacity: Math.random() * 0.6 + 0.3
     });
   }
 
   let angle = 0;
-  let animationFrameId;
+  let animationFrameId = null;
 
   function drawSnow() {
     if (isDisabled) return;
@@ -200,12 +195,10 @@
       if (f.x > width + 5 || f.x < -5 || f.y > height) {
         if (i % 3 > 0) {
           flakes[i] = { x: Math.random() * width, y: -10, r: f.r, d: f.d, opacity: f.opacity };
+        } else if (Math.sin(angle) > 0) {
+          flakes[i] = { x: -5, y: Math.random() * height, r: f.r, d: f.d, opacity: f.opacity };
         } else {
-          if (Math.sin(angle) > 0) {
-            flakes[i] = { x: -5, y: Math.random() * height, r: f.r, d: f.d, opacity: f.opacity };
-          } else {
-            flakes[i] = { x: width + 5, y: Math.random() * height, r: f.r, d: f.d, opacity: f.opacity };
-          }
+          flakes[i] = { x: width + 5, y: Math.random() * height, r: f.r, d: f.d, opacity: f.opacity };
         }
       }
     }
@@ -216,19 +209,23 @@
     height = canvas.height = window.innerHeight;
   });
 
-  // 4. NÚT BẬT/TẮT CHO NGƯỜI DÙNG
+  // 4. NÚT BẬT/TẮT
   const toggleBtn = document.createElement('button');
   toggleBtn.id = 'cyd-noel-toggle';
+  toggleBtn.type = 'button';
   toggleBtn.title = 'Bật/Tắt hiệu ứng Giáng sinh';
   toggleBtn.innerHTML = '❄️';
   document.body.appendChild(toggleBtn);
 
   function applyState() {
+    if (animationFrameId) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
     if (isDisabled) {
       lightrope.classList.add('cyd-noel-hidden');
       canvas.classList.add('cyd-noel-hidden');
       toggleBtn.style.filter = 'grayscale(100%)';
-      cancelAnimationFrame(animationFrameId);
     } else {
       lightrope.classList.remove('cyd-noel-hidden');
       canvas.classList.remove('cyd-noel-hidden');
@@ -243,6 +240,5 @@
     applyState();
   });
 
-  // Khởi chạy
   applyState();
 })();
