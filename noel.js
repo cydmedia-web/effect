@@ -5,34 +5,30 @@
   const style = document.createElement('style');
   style.id = 'cyd-noel-style';
   style.textContent = `
-    .cyd-festive-line {
+    .cyd-festive-wrap {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
-      height: 28px;
+      height: 44px;
       pointer-events: none;
       z-index: 99998;
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-start;
-      padding: 0 12px;
+      overflow: hidden;
       transition: opacity 0.3s ease;
     }
-    .cyd-festive-line::before {
-      content: "";
+    .cyd-festive-svg {
       position: absolute;
-      top: 3px;
+      top: 0;
       left: 0;
-      right: 0;
-      height: 1.25px;
-      background: rgba(148, 163, 184, 0.45);
+      width: 100%;
+      height: 28px;
+      display: block;
     }
     .cyd-festive-item {
-      position: relative;
-      top: 6px;
+      position: absolute;
       width: 7px;
       height: 9px;
+      margin-left: -3.5px;
       border-radius: 50%;
       background: #e11d48;
       box-shadow: 0 0 6px rgba(225, 29, 72, 0.45);
@@ -49,8 +45,9 @@
       animation-delay: 1.4s;
     }
     .cyd-festive-star {
-      position: relative;
-      top: 1px;
+      position: absolute;
+      margin-left: -5.5px;
+      margin-top: -3px;
       font-size: 11px;
       line-height: 1;
       color: #f59e0b;
@@ -58,8 +55,9 @@
       animation: cyd-festive-pulse 3.2s ease-in-out infinite;
     }
     .cyd-festive-tree {
-      position: relative;
-      top: 2px;
+      position: absolute;
+      margin-left: -7px;
+      margin-top: -1px;
       width: 14px;
       height: 18px;
       display: inline-flex;
@@ -122,33 +120,77 @@
     </svg>
   `;
 
-  const line = document.createElement('div');
-  line.className = 'cyd-festive-line';
-  const count = Math.min(36, Math.max(10, Math.floor(window.innerWidth / 44)));
-  const colors = ['red', 'green', 'gold'];
+  const wrap = document.createElement('div');
+  wrap.className = 'cyd-festive-wrap';
+  document.body.appendChild(wrap);
 
-  for (let i = 0; i < count; i++) {
-    if (i > 0 && i % 8 === 0) {
-      const tree = document.createElement('span');
-      tree.className = 'cyd-festive-tree';
-      tree.innerHTML = treeSvg;
-      line.appendChild(tree);
-    } else if (i > 0 && i % 4 === 0) {
-      const star = document.createElement('span');
-      star.className = 'cyd-festive-star';
-      star.textContent = '✦';
-      line.appendChild(star);
-    } else {
-      const bulb = document.createElement('span');
-      bulb.className = `cyd-festive-item ${colors[i % colors.length]}`;
-      line.appendChild(bulb);
+  function renderFestiveGarland() {
+    const w = window.innerWidth;
+    const spanWidth = w < 768 ? 130 : 190; // Độ rộng mỗi nhịp võng
+    const spans = Math.max(2, Math.ceil(w / spanWidth));
+    const step = w / spans;
+    const topY = 2;
+    const sagY = 20; // Độ võng xuống ở giữa mỗi đoạn
+
+    // Vẽ đường dây cong nhiều nhịp bằng SVG Quadratic Bezier
+    let d = `M 0 ${topY}`;
+    for (let s = 0; s < spans; s++) {
+      const x1 = s * step;
+      const x2 = (s + 1) * step;
+      const cx = (x1 + x2) / 2;
+      d += ` Q ${cx.toFixed(1)} ${sagY} ${x2.toFixed(1)} ${topY}`;
+    }
+
+    wrap.innerHTML = `
+      <svg class="cyd-festive-svg" viewBox="0 0 ${w} 28" preserveAspectRatio="none">
+        <path d="${d}" fill="none" stroke="rgba(148, 163, 184, 0.5)" stroke-width="1.25" />
+      </svg>
+    `;
+
+    // Tính tọa độ Y chính xác trên đường cong Bezier tại vị trí X
+    function getWireY(x) {
+      const s = Math.min(spans - 1, Math.max(0, Math.floor(x / step)));
+      const x1 = s * step;
+      const t = (x - x1) / step;
+      return (1 - t) * (1 - t) * topY + 2 * (1 - t) * t * sagY + t * t * topY;
+    }
+
+    const count = Math.min(36, Math.max(10, Math.floor(w / 44)));
+    const colors = ['red', 'green', 'gold'];
+
+    for (let i = 0; i < count; i++) {
+      const x = ((i + 0.5) / count) * w;
+      const y = getWireY(x);
+
+      if (i > 0 && i % 8 === 0) {
+        const tree = document.createElement('span');
+        tree.className = 'cyd-festive-tree';
+        tree.style.left = `${x.toFixed(1)}px`;
+        tree.style.top = `${y.toFixed(1)}px`;
+        tree.innerHTML = treeSvg;
+        wrap.appendChild(tree);
+      } else if (i > 0 && i % 4 === 0) {
+        const star = document.createElement('span');
+        star.className = 'cyd-festive-star';
+        star.style.left = `${x.toFixed(1)}px`;
+        star.style.top = `${y.toFixed(1)}px`;
+        star.textContent = '✦';
+        wrap.appendChild(star);
+      } else {
+        const bulb = document.createElement('span');
+        bulb.className = `cyd-festive-item ${colors[i % colors.length]}`;
+        bulb.style.left = `${x.toFixed(1)}px`;
+        bulb.style.top = `${(y + 1).toFixed(1)}px`;
+        wrap.appendChild(bulb);
+      }
     }
   }
-  document.body.appendChild(line);
+
+  renderFestiveGarland();
 
   window.addEventListener('scroll', () => {
     if (isDisabled) return;
-    line.style.opacity = window.scrollY > 80 ? '0.25' : '1';
+    wrap.style.opacity = window.scrollY > 80 ? '0.25' : '1';
   }, { passive: true });
 
   const canvas = document.createElement('canvas');
@@ -210,6 +252,7 @@
   window.addEventListener('resize', () => {
     width = canvas.width = window.innerWidth;
     height = canvas.height = window.innerHeight;
+    renderFestiveGarland();
   });
 
   const toggleBtn = document.createElement('button');
@@ -222,11 +265,11 @@
   function applyState() {
     if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
     if (isDisabled) {
-      line.classList.add('cyd-noel-hidden');
+      wrap.classList.add('cyd-noel-hidden');
       canvas.classList.add('cyd-noel-hidden');
       toggleBtn.style.filter = 'grayscale(100%)';
     } else {
-      line.classList.remove('cyd-noel-hidden');
+      wrap.classList.remove('cyd-noel-hidden');
       canvas.classList.remove('cyd-noel-hidden');
       toggleBtn.style.filter = 'none';
       drawSnow();
